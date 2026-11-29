@@ -1,12 +1,12 @@
 # Lab 06 investigation
 
-Name and package version:
+Name and package version: agh-eo-processing / eo_processing 1.0.0
 
 ## Common exercise
 
-Expected requests, first-run attempts, second-run attempts:
+Expected requests, first-run attempts, second-run attempts: 6 expected requests. First run created 6 attempts. Second run created 0 new attempts because verified outputs were reused.
 
-Why six requests are not six acquisition dates:
+Why six requests are not six acquisition dates: The demo uses 3 Sentinel-2 scenes (2025-06-04, 2025-06-05, 2025-06-10) and 2 AOIs (river and east). That gives 6 requests from only 3 acquisition dates.
 
 How a third input band enters the processing interface:
 

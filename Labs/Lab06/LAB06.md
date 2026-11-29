@@ -31,6 +31,10 @@ Trace these responsibilities:
 
 Explain how you would add an optical product that requires three bands. Identify the declaration that changes, the inputs that need acquiring, and the parts of the runner that can already handle it. Do this before editing your own extension.
 
+### Answer
+
+I think only additional product implementation is needed, with specified bands. So the implementation of my_product.py is needed.
+
 ### Optional debugging clinic · 10–15 minutes
 
 Follow [exercises/file_flush/README.md](exercises/file_flush/README.md) to investigate a real error from the preparation of this lab. Read its traceback, explain the file mode problem, apply a small correction to an extracted function and verify that the output survives unchanged. This is a useful short class discussion before starting your own extension. It can replace part of the module tracing discussion if time is tight.
@@ -48,6 +52,14 @@ The processor converts stored values to reflectance, screens native band pixels 
 The water layer uses 1 for candidate water, 0 for observed pixels below the threshold, and NaN for unknown pixels. A cloudy pixel contributes to neither class. The area calculation uses 400 m² per 20 m grid cell. This is a grid estimate, with mixed boundary pixels and classification uncertainty.
 
 Compare the cloudy 4 June request and clearer 5 June request for the river AOI. Record raw coverage, usable coverage and candidate water area for both. Explain why the difference in detected area is insufficient evidence of a real water extent change. What would you need to compare them fairly?
+
+---
+
+### Answer
+
+Images differ a lot in valid usable coverage, thus we are not able to compare them efortlessly. Such a comparison won't produce any scientific results. If we want to use that pair we should focus on common area that has high usable coverage and is sufficient to be compared. So water extent comparison needs common valid coverage.
+
+---
 
 Now run the diagnostic example with cloud screening disabled:
 
@@ -69,6 +81,14 @@ python -m eo_processing report --manifest work/demo/nodata_batch.json --out work
 
 Compare that result with the screened request for the same scene. Explain why a large fraction of finite values does not establish scientific usefulness. Diagnostic `nodata_only` still excludes SCL missing and defective pixels, but it does not exclude clouds.
 
+---
+
+### Answer
+
+Large fraction of finite values does not necessarily mean that scene will be scientifically useful. When we compare nodata_report with initial report we witness same scene two times. In one case the scene was described with barely 47% of usable coverage, in the other case as 100% of usefull coverage. Coverage per se does not say anything, we have same scene with much different values because we considered clouds on one of them as valid. Large scale of finite values also does not mean anything on its own, it is just a hint that many pixels have numbers, not that the pixels are valid. This is not a good product to work with.
+
+---
+
 ## 4. Change a scientific parameter · 15 minutes
 
 Use the supplied example with a water threshold of 0.15:
@@ -88,6 +108,16 @@ python -m eo_processing report --manifest work/demo/threshold015_batch.json --ou
 Compare the water area with the original threshold 0.0 for 5 June. Both are candidate classifications. Explain how you would select or validate a threshold for your scientific purpose. Record whether the new configuration produced a new request and why.
 
 Do not edit a frozen `batch.json`. Edit the batch configuration and write a new manifest. Existing manifests remain evidence of what was requested.
+
+---
+
+### Answer
+
+I'd propably experiment with different thresholds and somehow try to validate the accuracy with some well-known accurate measurements.
+
+Yes, new request was produced, because the scientific identity between two requests differs.
+
+---
 
 ## 5. Query execution, availability and usefulness · 20 minutes
 
