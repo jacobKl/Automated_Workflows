@@ -46,6 +46,14 @@ python -m eo_processing report --manifest "$lab09_project/native/batch.json" --o
 
 Open `Krakow/native/report/index.html` in a browser. Find the producing attempt, the usable pixel fraction and the candidate water area. A water classification is only defined where an index observation passed the validity mask.
 
+---
+
+Raw coverage: 100.0%. Usable coverage: 99.2% of 11926 AOI pixels.
+
+Candidate water: 0.2344 km² within 4.7320 km² observed. Unknown pixels contribute to neither class.
+
+---
+
 ## 2. Repeat independently in the container
 
 `config/container.json` uses a separate database and workspace. This ensures the container computes its own outputs. The scientific fields match the native run.
@@ -63,6 +71,26 @@ cat comparison.json
 
 Open the container report from the host. The comparison requires distinct attempts, the same grid and science settings, exact validity and water masks, the same QC outcome, and an absolute index tolerance of 0.000001 on shared valid pixels. Save the comparison output. If there is a discrepancy, locate the first mismatched layer or setting before proceeding. Independent GeoTIFFs carry different attempt tags, so compare pixels for numerical equivalence. Use whole file checksums to verify that a particular output survived a move.
 
+---
+
+Native attempt: attempt-9fa566fc48174470a986d56eedd2d6d8
+
+Container attempt: attempt-879ff695ea994fd6bb2c4689672e5994
+
+**Native report:**
+
+Raw coverage: 100.0%. Usable coverage: 99.2% of 11926 AOI pixels.
+
+Candidate water: 0.2344 km² within 4.7320 km² observed. Unknown pixels contribute to neither class.
+
+**Container report:**
+
+Raw coverage: 100.0%. Usable coverage: 99.2% of 11926 AOI pixels.
+
+Candidate water: 0.2344 km² within 4.7320 km² observed. Unknown pixels contribute to neither class.
+
+---
+
 ## 3. Move the project
 
 Copy the project to a name containing a space. Temporarily rename the original so a program that still points there will fail. Run these commands after both reports finish and any SQLite viewers are closed. Choose fresh folder names if you already have copies with these names.
@@ -78,6 +106,10 @@ python -m eo_processing report --manifest "$lab09_moved/container/batch.json" --
 
 Open the copied `container/report/index.html` before looking at the regenerated report. Follow one raster link and the log link. Check that status names the same container attempt you recorded in step 2. Look at the runtime block in the moved manifest. Identify the root and work out where its catalogue reference leads.
 
+Paths are relative so the folder can be moved / renamed without any issue.
+
+report_moved attempt it is the same as previous: attempt-879ff695ea994fd6bb2c4689672e5994.
+
 ## 4. Continue from the moved copy
 
 Open `Krakow moved/config/threshold.json`. The threshold there is 0.15. Use that value or set a different positive threshold and record it. This config uses the moved native catalogue, the already registered inputs and a new workspace.
@@ -91,6 +123,25 @@ python -m eo_processing report --manifest "$lab09_moved/threshold/batch.json" --
 
 Compare the two native reports. Record the usable pixel counts and candidate water areas. Explain why the threshold can change the water mask while the MNDWI values and valid observations stay the same. In the moved native catalogue, run the query below and find both producing attempts.
 
+---
+
+**Threshold 0.0** (attempt-9fa566fc48174470a986d56eedd2d6d8)  
+Raw coverage: 100.0%. Usable coverage: 99.2% of 11926 AOI pixels.
+
+Candidate water: 0.2344 km² within 4.7320 km² observed. Unknown pixels contribute to neither class.
+
+**Threshold 0.25** (attempt-89f70e985ad3439b9019302506cafbd4)
+
+Raw coverage: 100.0%. Usable coverage: 99.2% of 11926 AOI pixels.
+
+Candidate water: 0.1536 km² within 4.7320 km² observed. Unknown pixels contribute to neither class.
+
+
+
+MNDWI values are not affected by the threshold, but threshold value influences the fact if the pixel is considered as a water or not, so if MNDWI is too low the pixel is not considered as a water. Changing threshold does not affect MNDWI values but rather what we consider as a water.
+
+---
+
 ```sql
 SELECT a.attempt_id, json_extract(r.normalized_json, '$.parameters.threshold') AS threshold,
        a.status, q.outcome AS qc
@@ -99,6 +150,11 @@ JOIN processing_requests AS r USING (request_id)
 LEFT JOIN latest_scientific_qc AS q USING (attempt_id)
 ORDER BY a.started_at;
 ```
+
+|                                          |      |           |          |
+| ---------------------------------------- | ---- | --------- | -------- |
+| attempt-9fa566fc48174470a986d56eedd2d6d8 | 0.0  | succeeded | accepted |
+| attempt-89f70e985ad3439b9019302506cafbd4 | 0.25 | succeeded | accepted |
 
 ## Make your group project transferable
 
